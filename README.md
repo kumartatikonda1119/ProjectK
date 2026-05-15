@@ -1,6 +1,13 @@
 # ProjectK MCP Server (Zerodha)
 
-ProjectK is an MCP server that connects to Zerodha (Kite) to fetch profile details and place orders. It uses a daily access token that is generated from a one-time request token.
+ProjectK (Kortex!!) is an MCP server that connects to Zerodha (Kite) to fetch profile details and place orders. It uses a daily access token that is generated from a one-time request token.
+It is an AI-native MCP server integrating Zerodha Kite APIs to enable intelligent trading workflows, portfolio analysis, real-time market insights, and autonomous financial agents using natural language interactions.
+
+LLM (Claude)
+↓
+Project K (MCP Server)
+↓
+Broker APIs + Analytics + Intelligence
 
 ## Prerequisites
 
@@ -35,6 +42,27 @@ npm run start
 ```
 
 This starts the MCP server using stdio transport.
+
+## Connect to Claude Desktop
+
+1. Install Claude Desktop: https://claude.com/download
+2. Log in to your Claude account.
+3. Go to Settings.
+4. Open the Developer section.
+5. Edit the config file (this opens a JSON file).
+6. Add your MCP server entry. Example:
+
+```json
+"mcpServers": {
+	"projectk": {
+		"command": "C:\\Program Files\\nodejs\\node.exe",
+		"args": [
+			"C:\\TheFullStack\\ProjectK\\node_modules\\tsx\\dist\\cli.mjs",
+			"C:\\TheFullStack\\ProjectK\\index.ts"
+		]
+	}
+}
+```
 
 ## Login flow (daily)
 
