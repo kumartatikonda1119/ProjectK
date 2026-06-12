@@ -1,6 +1,6 @@
 # 🛡️ ProjectK (Kortex) — MCP Server for Zerodha Kite
 
-![ProjectK Logo](<Minimalist shield logo with _K_.png>)
+<img src="Minimalist shield logo with _K_.png" alt="ProjectK Logo" width="250" />
 
 ProjectK is an **AI-native Model Context Protocol (MCP) server** integrating Zerodha Kite APIs and Yahoo Finance to enable intelligent trading workflows, portfolio analysis, real-time market insights, and autonomous financial agents via natural language interactions with LLMs like Claude.
 
