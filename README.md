@@ -1,108 +1,183 @@
-# ProjectK MCP Server (Zerodha)
+# 🛡️ ProjectK (Kortex) — MCP Server for Zerodha Kite
 
-ProjectK (Kortex!!) is an MCP server that connects to Zerodha (Kite) to fetch profile details and place orders. It uses a daily access token that is generated from a one-time request token.
-It is an AI-native MCP server integrating Zerodha Kite APIs to enable intelligent trading workflows, portfolio analysis, real-time market insights, and autonomous financial agents using natural language interactions.
+![ProjectK Logo](<Minimalist shield logo with _K_.png>)
 
-LLM (Claude)
-↓
-Project K (MCP Server)
-↓
-Broker APIs + Analytics + Intelligence
+ProjectK is an **AI-native Model Context Protocol (MCP) server** integrating Zerodha Kite APIs and Yahoo Finance to enable intelligent trading workflows, portfolio analysis, real-time market insights, and autonomous financial agents via natural language interactions with LLMs like Claude.
 
-## Prerequisites
-
-- Node.js 20+
-- Zerodha Kite Connect API key and secret
-
-## Setup
-
-1. Install dependencies:
-
-```bash
-npm install
+```mermaid
+graph TD
+    A[LLM / Claude Desktop] -->|Natural Language| B(ProjectK MCP Server)
+    B -->|Trading & Portfolio| C[Zerodha Kite API]
+    B -->|Market Data & Indices| D[Yahoo Finance API]
 ```
 
-2. Create a local .env file:
+## ✨ Features
 
-```bash
-copy .env.example .env
+- **Authentication Flow**: Handles daily access token generation securely.
+- **Trade Execution**: Place market Buy and Sell orders instantly.
+- **Portfolio Tracking**: Real-time insights into your holdings, intraday positions, and P&L.
+- **Order History**: View past orders and execution history.
+- **Market Data & Fundamentals**: Detailed stock fundamentals (P/E, ROE, Market Cap) and live prices.
+- **Market Indices & Watchlist**: Track major indices (NIFTY 50, SENSEX), sector performance, and manage a local watchlist.
+- **REST API included**: Comes with a built-in Express server for direct HTTP endpoint testing.
+
+---
+
+## 📂 Project Architecture
+
+The codebase is organized into a clean `src/` hierarchy to separate concerns:
+
+```text
+ProjectK/
+├── src/
+│   ├── api/
+│   │   └── server.ts       # Express REST API
+│   ├── mcp/
+│   │   └── index.ts        # Claude MCP Server
+│   └── services/
+│       └── trade.ts        # Kite & Yahoo Finance logic
+├── package.json
+├── README.md
+└── token.json / watchlist.json
 ```
 
-3. Fill in the values in .env:
+---
 
-```
-KITE_API_KEY=your_api_key
-KITE_API_SECRET=your_api_secret
-```
+## 🛠️ Prerequisites
 
-## Run the MCP server
+- **Node.js**: v20 or higher
+- **Zerodha Kite Connect App**: API Key and API Secret (A standard "Personal App" is sufficient).
 
-```bash
-npm run start
-```
+---
 
-This starts the MCP server using stdio transport.
+## 🚀 Quick Setup
 
-## Connect to Claude Desktop
+1. **Install Dependencies**
+   ```bash
+   npm install
+   ```
 
-1. Install Claude Desktop: https://claude.com/download
-2. Log in to your Claude account.
-3. Go to Settings.
-4. Open the Developer section.
-5. Edit the config file (this opens a JSON file).
-6. Add your MCP server entry. Example:
+2. **Configure Environment**
+   First, you need to get your Kite API credentials:
+   - Go to the [Zerodha Kite Connect Developer Console](https://developers.kite.trade/)
+   - Create an account or log in
+   - Create a new App (A standard "Personal App" is sufficient)
+   - Copy your **API Key** and **API Secret**
+
+   Create a local `.env` file based on the example:
+   ```bash
+   cp .env.example .env
+   ```
+   *(On Windows use `copy .env.example .env`)*
+
+   Add your Kite credentials to `.env`:
+   ```env
+   KITE_API_KEY=your_api_key
+   KITE_API_SECRET=your_api_secret
+   ```
+
+---
+
+## 🔌 Connecting to Claude Desktop
+
+To let Claude interact with your trading account, add ProjectK to your Claude Desktop MCP configuration.
+
+1. Install [Claude Desktop](https://claude.com/download).
+2. Open Claude Settings -> Developer -> **Edit Config**.
+3. Add the following entry to the JSON file:
 
 ```json
-"mcpServers": {
-	"projectk": {
-		"command": "C:\\Program Files\\nodejs\\node.exe",
-		"args": [
-			"C:\\TheFullStack\\ProjectK\\node_modules\\tsx\\dist\\cli.mjs",
-			"C:\\TheFullStack\\ProjectK\\index.ts"
-		]
-	}
+{
+  "mcpServers": {
+    "projectk": {
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "C:\\TheFullStack\\ProjectK\\node_modules\\tsx\\dist\\cli.mjs",
+        "C:\\TheFullStack\\ProjectK\\src\\mcp\\index.ts"
+      ]
+    }
+  }
 }
 ```
+*(Note: Adjust the file paths to match your local installation directories).*
 
-## Login flow (daily)
+---
 
-Zerodha access tokens expire daily. Use the MCP tools to refresh them:
+## 🔑 Login flow (daily)
 
-1. Call `Get-login-url` in your MCP client.
-2. Open the URL, login, and copy the `request_token` from the redirect URL.
-3. Call `Generate-access-token` with that token.
-4. Call `Get-profile-details` to verify the session.
+**Important**: Zerodha access tokens expire daily. If you authenticate today, you will need to log in again tomorrow to fetch fresh data. Use the MCP tools to refresh them:
 
-## Tools
+1. Ask your MCP client (Claude) to call the `Get-login-url` tool.
+2. Open the provided URL in your browser and log in to Zerodha.
+3. You will be redirected to a URL containing a `request_token`. Copy this value from the address bar.
+4. Ask Claude to call `Generate-access-token` with that token.
+5. You're set for the day! Ask Claude to call `Get-profile-details` to verify the active session.
 
-- `Get-login-url` - returns the Zerodha login URL
-- `Generate-access-token` - exchanges a `request_token` for an access token and saves it to `token.json`
-- `Get-profile-details` - returns profile data
-- `Buy-a-stock` - places a market buy order
-- `Sell-a-stock` - places a market sell order
+---
 
-## token.json location
+## 🧰 Available MCP Tools
 
-By default, the token is saved next to trade.ts. You can override this using `KITE_TOKEN_FILE` in .env.
+ProjectK equips the LLM with the following tools:
 
-## Set up on another computer
+| Tool Name | Description |
+| :--- | :--- |
+| `Get-login-url` | Retrieves the Zerodha login URL for daily auth. |
+| `Generate-access-token` | Exchanges a `request_token` for a daily access token. |
+| `Get-profile-details` | Fetches the logged-in user's profile and account details. |
+| `Buy-a-stock` | Places a market BUY order. Requires `stock` and `qty`. |
+| `Sell-a-stock` | Places a market SELL order. Requires `stock` and `qty`. |
+| `Get-stock-details` | Fetches live market data and deep fundamentals (P/E, ROE, etc.) for a specific stock. |
+| `Get-portfolio` | Summarizes current holdings, intraday positions, and net Realized/Unrealized P&L. |
+| `Get-orders` | Fetches the user's current day orders and executed trades from Zerodha. |
+| `Manage-watchlist` | Adds or removes a stock symbol from your local watchlist. |
+| `View-watchlist` | Fetches live prices and daily changes for all stocks in your watchlist. |
+| `Get-market-indices` | Fetches live data for NIFTY 50, SENSEX, Bank NIFTY, and calculates portfolio alpha. |
 
-1. Clone the repo
-2. Run `npm install`
-3. Copy `.env.example` to `.env` and fill in your API keys
-4. Run `npm run start`
-5. Use the login flow to generate a new access token
+---
 
-## Ideas for extra tools
+## 🌐 Local REST API (Test Server)
 
-- `Get-holdings` and `Get-positions` for portfolio insights
-- `Get-orders` and `Get-order-status` for tracking execution
-- `Get-quote` or `Get-ltp` for live prices before placing orders
-- `Cancel-order` and `Modify-order` for safer trade management
-- `Get-margins` for risk checks before new orders
-- `Health-check` tool that reports token age and API connectivity
+ProjectK includes an Express server for testing the endpoints manually without Claude.
 
-## Security notes
+1. **Start the dev server:**
+   ```bash
+   npm run dev
+   ```
+2. **Authenticate (Required Daily):**
+   Just like the MCP client, the local server requires a fresh daily session.
+   - Open `http://localhost:3000/login-url` in your browser.
+   - Log in to Zerodha and copy the `request_token` from the redirect URL.
+   - Exchange it for an access token via a POST request:
+     ```bash
+     curl -X POST http://localhost:3000/access-token -H "Content-Type: application/json" -d "{\"requestToken\":\"YOUR_REQUEST_TOKEN\"}"
+     ```
+3. **Access Endpoints:**
+   Once authenticated, you can query data at `http://localhost:3000`:
+   - `GET /profile`
+   - `GET /portfolio`
+   - `GET /orders`
+   - `GET /watchlist`
+   - `GET /market-indices`
+   - `GET /stock-details/:symbol`
 
-- Never commit `.env` or `token.json` to Git.
-- Rotate your API keys if they are exposed.
+---
+
+## 🔒 Security Best Practices
+
+- **Never commit `.env` or `token.json`** to public repositories.
+- `token.json` is generated locally in the root directory (overridable via `KITE_TOKEN_FILE`).
+- Rotate your Kite API keys immediately if they are accidentally exposed.
+- Be explicitly cautious when asking the LLM to use the `Buy-a-stock` or `Sell-a-stock` tools.
+
+---
+
+<div align="center">
+  <br>
+  <br>
+  <b>Made with passion and love 🤍</b><br>
+  by <b>Kumar Tatikonda</b><br>
+  <a href="mailto:kumartatikonda1119@gmail.com">kumartatikonda1119@gmail.com</a>
+  <br>
+  <br>
+  <i>"Building intelligence into the markets."</i>
+</div>
